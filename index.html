@@ -11,6 +11,247 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-512.png">
+<style id="mzAuthStyles">
+body:not([data-auth="ok"]) > :not(#mzAuthGate):not(#bootErrBox) { display: none !important; }
+body[data-auth="ok"] #mzAuthGate { display: none !important; }
+
+/* Role isolation */
+body[data-auth-role="judge"] #portalScreen,
+body[data-auth-role="judge"] #workerHome,
+body[data-auth-role="judge"] #portalBack { display: none !important; }
+
+body[data-auth-role="worker"] #portalScreen,
+body[data-auth-role="worker"] #homeScreen,
+body[data-auth-role="worker"] #portalBack,
+body[data-auth-role="worker"] #altScreen,
+body[data-auth-role="worker"] .judge-only,
+body[data-auth-role="worker"] #uxBar,
+body[data-auth-role="worker"] #mzFab,
+body[data-auth-role="worker"] #mzCopyWrap { display: none !important; }
+
+/* Auth Gate */
+#mzAuthGate {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: linear-gradient(160deg, #1b2a4a 0%, #101b33 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px;
+  overflow-y: auto;
+  direction: rtl;
+  font-family: "Segoe UI", "Tahoma", Arial, sans-serif;
+}
+.mz-auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #faf8f4;
+  color: #242018;
+  border-radius: 16px;
+  border-top: 5px solid #a9822c;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .42);
+  padding: 26px 22px 24px;
+  text-align: right;
+}
+.mz-auth-brand {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.mz-auth-brand img {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(27, 42, 74, .25);
+  margin-bottom: 10px;
+}
+.mz-auth-brand h1 {
+  margin: 0 0 4px;
+  font-size: 1.45rem;
+  color: #1b2a4a;
+}
+.mz-auth-brand p {
+  margin: 0;
+  font-size: .85rem;
+  color: #6b6455;
+}
+.mz-role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #ece7db;
+  padding: 5px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.mz-role-tab {
+  border: none;
+  background: transparent;
+  color: #4a4336;
+  padding: 10px 8px;
+  border-radius: 8px;
+  font-size: .95rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.mz-role-tab.active {
+  background: #1b2a4a;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(27, 42, 74, .25);
+}
+.mz-auth-field {
+  margin-bottom: 13px;
+}
+.mz-auth-field label {
+  display: block;
+  font-size: .88rem;
+  font-weight: 700;
+  color: #2e2a1f;
+  margin-bottom: 5px;
+}
+.mz-auth-input-wrap {
+  position: relative;
+}
+.mz-auth-card input[type="text"],
+.mz-auth-card input[type="password"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid #c7c0ac;
+  border-radius: 9px;
+  background: #fff;
+  color: #242018;
+  font-size: 1rem;
+  font-family: inherit;
+  direction: ltr;
+  text-align: right;
+}
+.mz-auth-card input:focus {
+  outline: none;
+  border-color: #a9822c;
+  box-shadow: 0 0 0 3px rgba(169, 130, 44, .25);
+}
+.mz-pw-toggle {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #5b5344;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-family: inherit;
+}
+.mz-auth-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: #1b2a4a;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.mz-auth-btn:hover { background: #122040; }
+.mz-auth-btn:disabled { opacity: .65; cursor: wait; }
+.mz-auth-err {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdf0f0;
+  border: 1px solid #e0a7a7;
+  color: #8f2222;
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.mz-auth-err.show { display: block; }
+.mz-auth-loading {
+  text-align: center;
+  padding: 26px 10px;
+  color: #1b2a4a;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.mz-auth-retry {
+  margin-top: 12px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1.5px solid #1b2a4a;
+  background: #fff;
+  color: #1b2a4a;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.mz-auth-hint {
+  margin-top: 12px;
+  font-size: .78rem;
+  color: #776f5e;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Signed-in User Bar */
+#mzUserBar {
+  max-width: 880px;
+  margin: 0 auto 14px;
+  background: #fff;
+  border: 1px solid #d8d2c4;
+  border-right: 4px solid #a9822c;
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: .88rem;
+  box-shadow: 0 1px 4px rgba(27, 42, 74, .06);
+}
+#mzUserInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1b2a4a;
+  font-weight: 700;
+}
+.mz-role-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #1b2a4a;
+  color: #f2d68a;
+  font-size: .78rem;
+  font-weight: 700;
+}
+#mzLogoutBtn {
+  border: 1.5px solid #a13a3a;
+  background: #fff;
+  color: #a13a3a;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: .84rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+#mzLogoutBtn:hover {
+  background: #fdf0f0;
+}
+@media print {
+  #mzAuthGate, #mzUserBar { display: none !important; }
+}
+</style>
 <style>
   :root{
     --navy:#1b2a4a; --gold:#a9822c; --paper:#faf8f4; --line:#d8d2c4;
@@ -229,7 +470,57 @@ table.mini td input,table.mini td select{min-height:34px;padding:5px 6px;}
 })();
 </script>
 
-<body>
+<body data-auth="checking">
+<div id="mzAuthGate" role="dialog" aria-modal="true" aria-label="تسجيل الدخول إلى ميزان العمل">
+  <div class="mz-auth-card">
+    <div class="mz-auth-brand">
+      <img src="./icon-192.png" alt="شعار ميزان العمل" onerror="this.style.display='none'">
+      <h1>ميزان العمل</h1>
+      <p>قانون العمل الأردني رقم (8) لسنة 1996 وتعديلاته</p>
+    </div>
+
+    <div id="mzAuthLoading" class="mz-auth-loading">
+      <div>جارٍ التحقق من الصلاحية...</div>
+      <div id="mzNetRetryWrap" style="display:none;">
+        <div class="mz-auth-err show" id="mzNetRetryMsg">تعذّر التحقق من الحساب لعدم توفر اتصال بالإنترنت.</div>
+        <button type="button" class="mz-auth-retry" id="mzNetRetryBtn">إعادة المحاولة</button>
+      </div>
+    </div>
+
+    <form id="mzLoginForm" style="display:none;" autocomplete="on">
+      <div class="mz-role-tabs" role="tablist">
+        <button type="button" class="mz-role-tab active" data-login-role="judge">دخول القضاة</button>
+        <button type="button" class="mz-role-tab" data-login-role="worker">دخول العمال</button>
+      </div>
+
+      <div class="mz-auth-field">
+        <label for="mzUsername">اسم المستخدم</label>
+        <input type="text" id="mzUsername" required autocomplete="username" placeholder="مثال: ahmad">
+      </div>
+
+      <div class="mz-auth-field">
+        <label for="mzPassword">كلمة المرور</label>
+        <div class="mz-auth-input-wrap">
+          <input type="password" id="mzPassword" required autocomplete="current-password" placeholder="أدخل كلمة المرور" style="padding-left:64px;">
+          <button type="button" class="mz-pw-toggle" id="mzPwToggle">إظهار</button>
+        </div>
+      </div>
+
+      <button type="submit" class="mz-auth-btn" id="mzLoginSubmit">تسجيل الدخول</button>
+      <div id="mzAuthErr" class="mz-auth-err" role="alert"></div>
+      <div class="mz-auth-hint">الدخول مخصّص للمستخدمين المصرّح لهم فقط.</div>
+    </form>
+  </div>
+</div>
+
+<div id="mzUserBar" class="no-print">
+  <div id="mzUserInfo">
+    <span class="mz-role-pill" id="mzUserRoleBadge">مستخدم</span>
+    <span id="mzUserNameText"></span>
+  </div>
+  <button type="button" id="mzLogoutBtn">تسجيل الخروج</button>
+</div>
+
 <div class="wrap">
 
 <header>
@@ -6748,6 +7039,213 @@ body.ux-dark .la-choice:has(input:checked){background:#2d3a5e;border-color:var(-
   }).observe(rd, {childList:true});
 })();
 
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCA4uaMmCAovX04D0dMiOASm642M0W7HD0",
+  authDomain: "mizan-al-amal-a4770.firebaseapp.com",
+  projectId: "mizan-al-amal-a4770",
+  storageBucket: "mizan-al-amal-a4770.firebasestorage.app",
+  messagingSenderId: "69777413928",
+  appId: "1:69777413928:web:6f79ac15dd73990def221d"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const B = document.body;
+const loadingEl = document.getElementById('mzAuthLoading');
+const netRetryWrap = document.getElementById('mzNetRetryWrap');
+const netRetryBtn = document.getElementById('mzNetRetryBtn');
+const formEl = document.getElementById('mzLoginForm');
+const userIn = document.getElementById('mzUsername');
+const passIn = document.getElementById('mzPassword');
+const submitBtn = document.getElementById('mzLoginSubmit');
+const errEl = document.getElementById('mzAuthErr');
+const roleTabs = document.querySelectorAll('.mz-role-tab');
+const pwToggle = document.getElementById('mzPwToggle');
+const roleBadge = document.getElementById('mzUserRoleBadge');
+const userNameText = document.getElementById('mzUserNameText');
+const logoutBtn = document.getElementById('mzLogoutBtn');
+
+let selectedRole = 'judge';
+
+roleTabs.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    selectedRole = btn.dataset.loginRole;
+    roleTabs.forEach((t) => t.classList.toggle('active', t === btn));
+    errEl.textContent = '';
+    errEl.classList.remove('show');
+  });
+});
+
+pwToggle.addEventListener('click', () => {
+  const show = passIn.type === 'password';
+  passIn.type = show ? 'text' : 'password';
+  pwToggle.textContent = show ? 'إخفاء' : 'إظهار';
+});
+
+function showErr(msg) {
+  errEl.textContent = msg;
+  errEl.classList.add('show');
+}
+
+function clearErr() {
+  errEl.textContent = '';
+  errEl.classList.remove('show');
+}
+
+function showLoginForm(msg) {
+  B.dataset.auth = 'locked';
+  delete B.dataset.authRole;
+  loadingEl.style.display = 'none';
+  netRetryWrap.style.display = 'none';
+  formEl.style.display = 'block';
+  if (msg) showErr(msg);
+}
+
+function resolveRole(email) {
+  const e = (email || '').trim().toLowerCase();
+  if (e.endsWith('@admin.mizan.com') || e.endsWith('@admin.mizan')) return 'admin';
+  if (e.endsWith('@judge.mizan.com') || e.endsWith('@judge.mizan')) return 'judge';
+  return 'worker';
+}
+
+function applyRole(user) {
+  const email = (user.email || '').toLowerCase();
+  const role = resolveRole(email);
+  const shortName = email.split('@')[0] || email;
+
+  B.dataset.authRole = role;
+  userNameText.textContent = shortName;
+
+  if (role === 'admin') {
+    roleBadge.textContent = 'مدير النظام';
+    if (B.dataset.mode !== 'full' && B.dataset.mode !== 'alt') {
+      B.dataset.mode = 'home';
+      delete B.dataset.domain;
+    }
+  } else if (role === 'judge') {
+    roleBadge.textContent = 'حساب قاضٍ';
+    B.dataset.domain = 'judge';
+    if (B.dataset.mode !== 'full' && B.dataset.mode !== 'alt') {
+      B.dataset.mode = 'home';
+    }
+  } else {
+    roleBadge.textContent = 'حساب عامل';
+    B.dataset.domain = 'worker';
+    if (B.dataset.mode === 'alt') {
+      B.dataset.mode = 'home';
+    } else if (B.dataset.mode !== 'full') {
+      B.dataset.mode = 'home';
+    }
+  }
+
+  B.dataset.auth = 'ok';
+  window.scrollTo(0, 0);
+}
+
+function mapFirebaseError(code) {
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+    case 'auth/invalid-email':
+      return 'اسم المستخدم أو كلمة المرور غير صحيحة. تأكد من اختيار نوع الحساب الصحيح (قاضٍ / عامل).';
+    case 'auth/user-disabled':
+      return 'تم إيقاف هذا الحساب من قبل الإدارة.';
+    case 'auth/too-many-requests':
+      return 'محاولات دخول كثيرة. يرجى الانتظار بضع دقائق ثم المحاولة مجدداً.';
+    case 'auth/network-request-failed':
+      return 'تعذّر الاتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مجدداً.';
+    default:
+      return 'تعذّر تسجيل الدخول (' + (code || 'خطأ غير معروف') + ').';
+  }
+}
+
+async function verifyAndUnlock(user) {
+  if (!user) {
+    showLoginForm();
+    return;
+  }
+  B.dataset.auth = 'checking';
+  formEl.style.display = 'none';
+  loadingEl.style.display = 'block';
+  netRetryWrap.style.display = 'none';
+  try {
+    await user.reload();
+    await user.getIdToken(true);
+    applyRole(user);
+  } catch (err) {
+    const code = err && err.code ? err.code : '';
+    if (code === 'auth/network-request-failed') {
+      netRetryWrap.style.display = 'block';
+      return;
+    }
+    try { await signOut(auth); } catch (_) {}
+    showLoginForm(code === 'auth/user-disabled'
+      ? 'تم إيقاف هذا الحساب من قبل الإدارة.'
+      : 'انتهت صلاحية الجلسة أو تم حذف الحساب. يرجى تسجيل الدخول مجدداً.');
+  }
+}
+
+netRetryBtn.addEventListener('click', () => {
+  verifyAndUnlock(auth.currentUser);
+});
+
+onAuthStateChanged(auth, (user) => {
+  verifyAndUnlock(user);
+});
+
+formEl.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearErr();
+  const rawUser = userIn.value.trim();
+  const pw = passIn.value;
+  if (!rawUser || !pw) {
+    showErr('الرجاء إدخال اسم المستخدم وكلمة المرور.');
+    return;
+  }
+  const email = rawUser.includes('@')
+    ? rawUser.toLowerCase()
+    : (rawUser.toLowerCase() + '@' + (selectedRole === 'judge' ? 'judge' : 'worker') + '.mizan.com');
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'جارٍ التحقق...';
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+    passIn.value = '';
+  } catch (err) {
+    showErr(mapFirebaseError(err && err.code));
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'تسجيل الدخول';
+  }
+});
+
+logoutBtn.addEventListener('click', async () => {
+  try {
+    await signOut(auth);
+  } finally {
+    delete B.dataset.domain;
+    B.dataset.mode = 'home';
+    showLoginForm();
+  }
+});
+
+// Guard against domain tampering via scripts/hash
+new MutationObserver(() => {
+  const role = B.dataset.authRole;
+  if (B.dataset.auth !== 'ok' || !role || role === 'admin') return;
+  if (role === 'judge' && B.dataset.domain !== 'judge') {
+    B.dataset.domain = 'judge';
+  } else if (role === 'worker' && B.dataset.domain !== 'worker') {
+    B.dataset.domain = 'worker';
+  }
+}).observe(B, { attributes: true, attributeFilter: ['data-domain', 'data-mode'] });
 </script>
 <script>
 if ('serviceWorker' in navigator) {
